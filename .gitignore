@@ -1,0 +1,6 @@
+# Ignorer le dossier .vscode (configurations VS Code)
+.vscode/
+
+# Ignorer les fichiers temporaires et logs
+*.log
+*.tmp

@@ -1,0 +1,729 @@
+/* ================================================================
+   Roue Thématique UNICEF — Styles personnalisés
+   Chargé après le Design System UNICEF pour prendre priorité
+
+   Palette UNICEF officielle :
+     $unicef-blue      : #1CABE2  → navigation, en-têtes
+     $unicef-dark-blue : #374EA2  → boutons d'action primaires
+     Noir              : #222222  → textes de titre (JAMAIS le bleu pour les titres)
+     Fond              : #F5F5F5
+   ================================================================ */
+
+/* ---------------------------------------------------------------
+   POLICES — Système uniquement (règle UNICEF Design System)
+   Windows  : Segoe UI
+   macOS    : SF Pro Display / -apple-system
+   Fallback : Arial
+   ---------------------------------------------------------------- */
+/* PAS d'import Google Fonts : le Design System UNICEF impose les polices système */
+
+/* ===== VARIABLES UNICEF ===== */
+:root {
+  --unicef-blue:        #1CABE2;   /* couleur headers/nav */
+  --unicef-dark-blue:   #374EA2;   /* couleur actions/boutons primaires */
+  --unicef-navy:        #002759;   /* bleu très foncé — accents seulement */
+  --unicef-white:       #FFFFFF;
+  --unicef-bg:          #F5F5F5;
+  --unicef-text:        #222222;   /* texte principal */
+  --unicef-text-muted:  #767676;   /* $gray-lighter UNICEF — ratio 4.6:1 sur blanc, WCAG AA ✓ */
+  --unicef-border:      #C9C9C9;   /* $gray-placeholder UNICEF officiel */
+  --unicef-radius:      4px;       /* Design System UNICEF = coins peu arrondis */
+  --unicef-shadow:      0 2px 8px rgba(0,0,0,0.10);
+
+  /* Traffic-light UNICEF — valeurs tirées de scss/_variables.scss officiel */
+  --status-success: #00833D;   /* $unicef-dark-green — ratio 5:1 sur blanc, WCAG AA ✓ */
+  --status-orange:  #F26A21;   /* $unicef-orange */
+  --status-warning: #FFC20E;   /* $unicef-yellow  */
+  --status-danger:  #E2231A;   /* $unicef-red     */
+}
+
+/* ===== ACCESSIBILITÉ — SKIP NAVIGATION ===== */
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.skip:focus {
+  position: fixed;
+  top: 0; left: 0;
+  width: auto; height: auto;
+  padding: 10px 18px;
+  background: var(--unicef-blue);
+  color: white;
+  font-weight: 700;
+  font-size: 0.9rem;
+  z-index: 9999;
+  text-decoration: none;
+  border-radius: 0 0 var(--unicef-radius) 0;
+  outline: 3px solid var(--unicef-navy);
+}
+
+/* ===== RESET & BASE ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  /* Polices système UNIQUEMENT — conforme aux exigences UNICEF */
+  font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  color: var(--unicef-text);
+  background: var(--unicef-bg);
+  min-height: 100vh;
+}
+
+/* ===== NAVBAR UNICEF — structure .navbar conforme au Developer Docs ===== */
+/* Le Design System UNICEF fournit .bd-navbar via unicef.css ; on complète ici */
+.bd-navbar {
+  background: var(--unicef-blue);
+  min-height: 48px;
+  border-bottom: 2px solid rgba(0,0,0,0.1);
+}
+.bd-navbar .navbar-brand {
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.bd-navbar .navbar-brand:hover { color: rgba(255,255,255,0.85); text-decoration: none; }
+.bd-navbar .navbar-text {
+  color: rgba(255,255,255,0.85);
+  font-size: 0.85rem;
+  border-left: 1px solid rgba(255,255,255,0.3);
+  padding-left: 12px;
+  margin-left: 4px;
+}
+
+/* ===== VUE ROUE ===== */
+#view-wheel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* Titre principal : NOIR (pas bleu) — règle UNICEF Design System */
+h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--unicef-text);
+  margin-bottom: 4px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+/* .subtitle + .lead : .lead est la classe Bootstrap UNICEF pour le paragraphe introductif */
+.subtitle {
+  color: var(--unicef-text-muted);
+  margin-bottom: 20px;
+  text-align: center;
+  /* font-size héritée de .lead Bootstrap (~1.25rem) — ne pas écraser */
+}
+
+.wheel-container {
+  position: relative;
+  width: min(620px, 90vw);
+  height: min(620px, 90vw);
+}
+
+svg.wheel { width: 100%; height: 100%; overflow: visible; }
+
+.segment-group {
+  cursor: pointer;
+  transition: filter 0.18s;
+}
+.segment-group:hover {
+  filter: brightness(1.12) drop-shadow(0 4px 12px rgba(0,0,0,0.22));
+}
+.segment-group.active-seg {
+  filter: brightness(1.18) drop-shadow(0 4px 16px rgba(0,0,0,0.28));
+}
+.outer-label { cursor: pointer; }
+
+/* Tooltip */
+.tooltip-tip {
+  position: fixed;
+  background: var(--unicef-navy);
+  color: white;
+  padding: 5px 11px;
+  border-radius: var(--unicef-radius);
+  font-size: 0.78rem;
+  font-weight: 500;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 50;
+  white-space: nowrap;
+  box-shadow: var(--unicef-shadow);
+}
+.tooltip-tip.visible { opacity: 1; }
+
+/* Légende */
+.legend {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 32px;
+  max-width: 680px;
+  width: 100%;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: var(--unicef-radius);
+  border: 1px solid transparent;
+  transition: background 0.15s;
+}
+.legend-item:hover {
+  background: rgba(28,171,226,0.08);
+  border-color: var(--unicef-border);
+}
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.legend-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--unicef-text);
+  line-height: 1.2;
+}
+
+/* ===== VUE INDICATEURS ===== */
+#view-indicators {
+  display: none;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Barre de navigation thème — fond $unicef-blue par défaut */
+.indic-topbar {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 2px solid rgba(255,255,255,0.2);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--unicef-blue); /* valeur par défaut, surchargée par JS */
+  transition: background 0.3s;
+}
+
+/* Ligne 1 : bouton retour + badge thème actif */
+.topbar-row1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+/* Bouton retour — Bootstrap outline sur fond coloré */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  /* Classes Bootstrap appliquées via HTML : btn btn-outline-light btn-sm */
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+/* Surcharge nécessaire car Bootstrap .btn-outline-light a un fond transparent */
+.back-btn:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+.indic-theme-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 4px;        /* $border-radius UNICEF = 4px */
+  background: rgba(255,255,255,0.22);
+  border: 1.5px solid rgba(255,255,255,0.5);
+  color: white;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Ligne 2 : navigation pills par thème */
+.topbar-row2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.topbar-row2::-webkit-scrollbar { display: none; }
+
+/* .theme-nav-pill — nav-link style UNICEF Design System (Bootstrap nav-tabs sur fond bleu) */
+.theme-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 4px;        /* $border-radius UNICEF = 4px */
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1.5px solid rgba(255,255,255,0.6);  /* btn-outline-light sur fond $unicef-blue */
+  background: transparent;
+  transition: background 0.15s;               /* pas de transform — UNICEF lean design */
+  color: rgba(255,255,255,0.9);
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.theme-nav-pill:hover {
+  background: rgba(255,255,255,0.18);
+  color: #ffffff;
+}
+/* État actif : fond blanc, texte $unicef-dark-blue — nav-link active UNICEF */
+.theme-nav-pill.active-pill {
+  background: white;
+  color: var(--unicef-dark-blue);
+  border-color: white;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+}
+.theme-nav-pill.active-pill .pill-num {
+  background: rgba(55,78,162,0.1);
+  color: var(--unicef-dark-blue);
+}
+
+.pill-num {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.28);
+  font-size: 0.62rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: white;
+}
+
+.indic-content {
+  display: flex;
+  flex: 1;
+  transition: background 0.3s;
+}
+
+/* Barre latérale */
+.indic-sidebar {
+  width: 210px;
+  flex-shrink: 0;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: transparent;
+  border-right: 1px solid rgba(255,255,255,0.2);
+}
+.sidebar-num {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.sidebar-name {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+.sidebar-desc {
+  font-size: 0.73rem;
+  color: rgba(255,255,255,0.82);
+  line-height: 1.55;
+}
+
+/* Zone tableau */
+.indic-table-wrap {
+  flex: 1;
+  padding: 24px 28px 40px;
+  overflow-x: auto;
+}
+.indic-table-title { display: none; }
+
+/* Tableau — $unicef-blue pour l'en-tête (pas navy) */
+.indic-table {
+  width: 100%;
+  background: white;
+  border-radius: var(--unicef-radius);
+  overflow: hidden;
+  box-shadow: var(--unicef-shadow);
+  border-collapse: collapse;
+}
+.indic-table thead tr {
+  background: var(--unicef-blue); /* $unicef-blue : couleur officielle pour les headers */
+}
+.indic-table thead th {
+  padding: 12px 16px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  text-align: left;
+}
+.indic-table thead th.c { text-align: center; }
+
+.indic-table tbody tr {
+  border-bottom: 1px solid var(--unicef-border);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.indic-table tbody tr:last-child { border-bottom: none; }
+/* Hover : bleu clair UNICEF (cohérent avec la marque) */
+.indic-table tbody tr:hover { background: #EAF6FD; }
+
+.indic-table td {
+  padding: 13px 16px;
+  font-size: 0.83rem;
+  color: var(--unicef-text);
+  vertical-align: middle;
+}
+.td-c   { text-align: center; }
+/* Guideline UNICEF tables : "Numerical columns and dates aligned right for readability" */
+.td-val { font-weight: 700; color: var(--unicef-dark-blue); text-align: right; }
+.td-yr  { font-weight: 500; color: var(--unicef-text-muted); text-align: right; }
+
+/* Pastilles progrès — traffic-light system UNICEF */
+.progress-dot  { width: 13px; height: 13px; border-radius: 50%; display: inline-block; }
+.dot-red    { background: var(--status-danger);  }   /* #E2231A $unicef-red */
+.dot-orange { background: var(--status-orange);  }   /* #F26A21 $unicef-orange */
+.dot-yellow { background: var(--status-warning); }   /* #FFC20E $unicef-yellow */
+.dot-green  { background: var(--status-success); }   /* #00833D $unicef-dark-green */
+
+.row-arrow {
+  opacity: 0;
+  color: var(--unicef-blue);
+  font-size: 0.85rem;
+  transition: opacity 0.12s;
+}
+.indic-table tbody tr:hover .row-arrow { opacity: 1; }
+
+/* ===== MODAL GRAPHIQUE ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.18s;
+}
+.modal-overlay.active { display: flex; }
+
+.modal-box {
+  background: white;
+  border-radius: var(--unicef-radius);
+  width: 640px;
+  max-width: 94vw;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.22);
+  animation: slideUp 0.24s cubic-bezier(0.4,0,0.2,1);
+  /* Bordure supérieure $unicef-blue — signature visuelle UNICEF */
+  border-top: 4px solid var(--unicef-blue);
+}
+
+.modal-header {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--unicef-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.modal-theme-tag {
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 2px 8px;
+  border-radius: var(--unicef-radius);
+  color: white;
+  margin-bottom: 5px;
+  display: inline-block;
+}
+
+/* Titre modal : noir (pas bleu) — règle UNICEF */
+.modal-indic-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--unicef-text);
+  line-height: 1.3;
+  max-width: 480px;
+}
+
+/* Bouton fermer modal — Bootstrap .btn .btn-light .btn-sm via HTML */
+.modal-close {
+  flex-shrink: 0;
+}
+.modal-close:focus-visible {
+  outline: 2px solid var(--unicef-blue);
+  outline-offset: 2px;
+}
+
+.modal-body { padding: 18px 22px 22px; }
+
+/* KPI cards */
+.modal-kpis { display: flex; gap: 10px; margin-bottom: 18px; }
+.modal-kpi {
+  flex: 1;
+  background: var(--unicef-bg);
+  border-radius: var(--unicef-radius);
+  border: 1px solid var(--unicef-border);
+  padding: 11px 13px;
+  text-align: center;
+}
+.modal-kpi-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--unicef-text-muted);
+  margin-bottom: 4px;
+}
+.modal-kpi-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--unicef-dark-blue); /* $unicef-dark-blue pour les chiffres clés */
+}
+.modal-kpi-sub {
+  font-size: 0.67rem;
+  color: var(--unicef-text-muted);
+  margin-top: 2px;
+}
+
+.modal-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  background: var(--unicef-bg);
+  border-radius: var(--unicef-radius);
+  border: 1px solid var(--unicef-border);
+  margin-bottom: 18px;
+}
+.modal-progress-label { font-size: 0.8rem; font-weight: 700; color: var(--unicef-text); }
+.modal-progress-text  { font-size: 0.8rem; color: var(--unicef-text-muted); }
+
+.chart-wrap { position: relative; height: 260px; margin-bottom: 4px; }
+
+/* .chart-source + .text-muted Bootstrap — source de données du graphique */
+.chart-source {
+  display: block;
+  font-size: 0.67rem;       /* <small> + .text-muted Bootstrap */
+  margin-top: 5px;
+  margin-bottom: 4px;
+  text-align: right;
+  /* color héritée de Bootstrap .text-muted = #767676 UNICEF */
+}
+
+/* ===== BARRE PARTAGE / EXPORT ===== */
+.chart-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--unicef-border);
+}
+.chart-actions-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--unicef-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+.chart-actions-btns {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Boutons d'action — style Bootstrap UNICEF */
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  /* padding/border-radius gérés par Bootstrap .btn */
+}
+.action-btn:focus-visible {
+  outline: 2px solid var(--unicef-blue);
+  outline-offset: 2px;
+}
+
+/* Couleurs des boutons sociaux (pas dans Bootstrap — styles spécifiques) */
+.btn-linkedin { background-color: #0A66C2 !important; color: white !important; border-color: #0A66C2 !important; }
+.btn-twitter  { background-color: #000000 !important; color: white !important; border-color: #000000 !important; }
+.btn-facebook { background-color: #1877F2 !important; color: white !important; border-color: #1877F2 !important; }
+.btn-linkedin:hover, .btn-twitter:hover, .btn-facebook:hover { opacity: 0.85; }
+
+/* .btn-download utilise Bootstrap .btn-outline-secondary via les classes HTML */
+
+.action-btn i { font-size: 0.8rem; }  /* icônes FontAwesome */
+
+/* ===== SECTION ANALYSE ===== */
+.analysis-section {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 2px solid var(--unicef-border);
+  display: none;
+}
+.analysis-section.has-content { display: block; }
+
+.analysis-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  padding: 0 0 10px 0;
+  user-select: none;
+  background: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+}
+.analysis-toggle:focus-visible {
+  outline: 2px solid var(--unicef-blue);
+  outline-offset: 2px;
+  border-radius: var(--unicef-radius);
+}
+
+.analysis-toggle-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--unicef-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.analysis-toggle-title span.analysis-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--unicef-radius);
+  background: #EAF6FD;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  color: var(--unicef-blue);
+}
+
+.analysis-chevron {
+  font-size: 0.72rem;
+  color: var(--unicef-text-muted);
+  transition: transform 0.2s;
+  font-weight: 700;
+}
+.analysis-chevron.open { transform: rotate(180deg); }
+
+.analysis-body { display: none; }
+.analysis-body.open { display: block; }
+
+.analysis-block {
+  background: var(--unicef-bg);
+  border-radius: var(--unicef-radius);
+  padding: 12px 15px;
+  margin-bottom: 8px;
+  /* Bordure gauche $unicef-blue — cohérent avec les alertes Bootstrap UNICEF */
+  border-left: 3px solid var(--unicef-blue);
+}
+.analysis-block:last-child { margin-bottom: 0; }
+
+.analysis-block-title {
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--unicef-text-muted);
+  margin-bottom: 5px;
+}
+.analysis-block-text {
+  font-size: 0.83rem;
+  color: var(--unicef-text);
+  line-height: 1.6;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp {
+  from { transform: translateY(14px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* ===== RESPONSIVE MOBILE ===== */
+@media (max-width: 600px) {
+  body { margin: 0; padding: 0; overflow-x: hidden; }
+  #view-wheel { padding: 8px 4px; }
+  h1  { font-size: 0.92rem; }
+  .subtitle { font-size: 0.68rem; margin-bottom: 8px; }
+
+  .wheel-container {
+    width:  min(340px, 88vw) !important;
+    height: min(340px, 88vw) !important;
+  }
+  .legend {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+    max-width: 88vw;
+    margin-top: 14px;
+  }
+  .legend-label { font-size: 0.65rem; }
+
+  .indic-topbar { padding: 0; }
+  .topbar-row1  { padding: 8px 8px 6px; }
+  .topbar-row2  { padding: 5px 8px; }
+  .theme-nav-pill { padding: 3px 8px; font-size: 0.63rem; }
+  .pill-num { width: 13px; height: 13px; font-size: 0.55rem; }
+
+  .indic-content { flex-direction: column; }
+  .indic-sidebar {
+    width: 100% !important;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 12px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    gap: 10px;
+  }
+  .sidebar-num  { width: 40px !important; height: 40px !important; flex-shrink: 0; }
+  .sidebar-desc { display: none; }
+  .sidebar-name { font-size: 0.85rem; }
+
+  .indic-table-wrap { padding: 8px 4px 16px; }
+  .indic-table td,
+  .indic-table thead th { padding: 8px 6px; font-size: 0.7rem; }
+
+  .modal-kpis { flex-direction: column; }
+}
